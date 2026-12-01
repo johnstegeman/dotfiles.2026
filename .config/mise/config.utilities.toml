@@ -21,6 +21,7 @@ eza = "latest"
 worktrunk = "latest"
 gum = "latest"
 "github:tjarvstrand/dojjo" = "latest"
+fnox = "latest"
 
 [bootstrap.packages]
 "brew:aisk/tap/timeout" = "latest"
