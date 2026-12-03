@@ -1,7 +1,15 @@
+[tools]
+# Always loaded, unlike the config.<env>.toml fragments: a setting MISE_ENV replaces
+# miserc.toml's default env list, so anything only in a fragment disappears under
+# `MISE_ENV=…`. fnox resolves the age identity through `op`, so a project that selects
+# a fnox profile with MISE_ENV needs this tool on PATH in every environment.
+"1password-cli" = "latest"
+
 [settings]
 self_update.auto = true
 python.uv_venv_auto = "source"
 experimental = true
+activate_shims = false
 # idiomatic_version_file_enable_tools = ["swift"]
 auto_install = true
 jobs = 4
@@ -17,6 +25,7 @@ dotfiles.default_mode = "copy"
 # `mise dot add`. One entry per path here; the matching `copy` entry lives in a
 # config.<env>.toml, because one file cannot declare the same target twice.
 [dotfiles]
+"~/.bash_profile" = { mode = "track" }
 "~/.bashrc" = { mode = "track" }
 "~/.codex/rules/default.rules" = { mode = "track" }
 "~/.config/aerospace/aerospace.toml" = { mode = "track" }
@@ -25,8 +34,6 @@ dotfiles.default_mode = "copy"
 "~/.config/fish/config.fish" = { mode = "track" }
 "~/.config/fish/fish_plugins" = { mode = "track" }
 "~/.config/fish/functions/_ze_cd.fish" = { mode = "track" }
-"~/.config/fish/functions/gclone.fish" = { mode = "track" }
-"~/.config/fish/functions/ginit.fish" = { mode = "track" }
 "~/.config/fish/functions/headroom-install-service.fish" = { mode = "track" }
 "~/.config/fish/functions/m.fish" = { mode = "track" }
 "~/.config/fish/functions/ze.fish" = { mode = "track" }

@@ -1,5 +1,4 @@
 [tools]
-git-lfs = "latest"
 jj = "latest"
 
 [bootstrap.packages]

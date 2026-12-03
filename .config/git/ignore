@@ -13,7 +13,6 @@ node_modules
 .envrc
 .venv/*
 .ipynb_checkpoints/*
-uv.lock
 __marimo__
 **/.claude/settings.local.json
 .workspaces

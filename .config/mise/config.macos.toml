@@ -1,7 +1,6 @@
 [tools]
-"1password-cli" = "latest"
 mas = "latest"
-# ollama = "latest"
+ruby = "3" #needed for borders
 
 [bootstrap.packages]
 "brew:felixkratz/formulae/borders" = "latest"
@@ -73,8 +72,6 @@ mas = "latest"
 "~/.config/fish/functions/ga.fish" = {}
 "~/.config/fish/functions/gb.fish" = {}
 "~/.config/fish/functions/gc.fish" = {}
-"~/.config/fish/functions/gclone.fish" = {}
-"~/.config/fish/functions/ginit.fish" = {}
 "~/.config/fish/functions/gl.fish" = {}
 "~/.config/fish/functions/gp.fish" = {}
 "~/.config/fish/functions/gst.fish" = {}
