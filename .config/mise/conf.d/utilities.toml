@@ -1,6 +1,5 @@
 [tools]
 doggo = "latest"
-java = "temurin-25"
 jq = "latest"
 neovim = "latest"
 trufflehog = "latest"

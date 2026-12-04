@@ -10,8 +10,10 @@ topic under `.config/mise/conf.d/`, with macOS-only declarations in
 a project sets, and `auto_env` loads the macOS file on macOS alone; neither
 needs an environment list in `miserc.toml`. `~/.config/mise` is a symlink into
 this repo (`~/.config/mise -> ../.dotfiles/.config/mise`), so editing the live
-mise config is editing the repo. Nothing here is generated: there is no merge step
-and no second copy to drift. Deployment is `mise dot apply`.
+mise config is editing the repo. `[dotfiles]` is the exception to the topic
+split: its tracked and absent entries stay in `config.toml`, the macOS copy
+entries in `config.macos.toml`. Nothing here is generated: there is no merge
+step and no second copy to drift. Deployment is `mise dot apply`.
 
 Where things live: binary `/opt/m/bin/mise` (curl install, so `mise self-update` upgrades
 it), tool installs and mise's data both under `/opt/m`, shims `/opt/m/shims`, state
@@ -37,8 +39,9 @@ and is overwritten silently. `mise dot diff` is the only pre-flight check for th
 
 ## Updating everything
 
-Two fish functions, `m out` and `m up`, both wrapping mise. `m out` previews,
-`m up` acts:
+`m` is a fish function that wraps mise: `m out` previews an update run, `m up`
+performs it, and any other argument is passed straight through to mise
+(`m run pkg …`, `m install`, `m self-update`). The two update actions:
 
 | step | preview (`m out`, `m up -n`) | act (`m up`) |
 |---|---|---|
@@ -46,6 +49,10 @@ Two fish functions, `m out` and `m up`, both wrapping mise. `m out` previews,
 | brew formulae and mas apps | `mise bootstrap packages upgrade --dry-run <list>` | `mise bootstrap packages upgrade <list>` |
 | brew casks | `brew upgrade --cask --dry-run <casks>` | `brew upgrade --cask <casks>` |
 | leftovers | — | `brew cleanup` |
+
+`m out` exits 1 whenever an update is available, because its last step is
+`mise outdated`, which uses 1 to mean "there is something to update" — a non-zero
+preview is not a fault.
 
 The cask step is separate because mise does not update casks: its `brew-cask`
 manager only ensures a cask is installed, and `upgrade` answers
@@ -98,15 +105,15 @@ the curl install at `/opt/m/bin/mise` and upgrades with `mise self-update`.
 
 ```
 m run pkg <manager:package> <topic>   # e.g. m run pkg brew-cask:zed macos
-m run tool <tool[@version]> <topic>   # e.g. m run tool node@22 shell
+m run tool <tool[@version]> <topic>   # e.g. m run tool node@22 languages
 ```
 
 Topic names, one file each under `~/.config/mise/conf.d/`: `shell`, `utilities`,
-`vcs`, `cloud`, `k8s`, `ai`. macOS-only declarations are the exception: they live
-in `~/.config/mise/config.macos.toml`, which `auto_env` loads on macOS alone. The
-task resolves the name to `conf.d/<topic>.toml` and falls back to
-`config.<name>.toml`, reaching that exact file with `-p/--path`. `-g/--global` is
-not per-topic, and `-e/--env` writes `./mise.<name>.toml` in the current
+`vcs`, `cloud`, `k8s`, `ai`, `languages`. macOS-only declarations are the
+exception: they live in `~/.config/mise/config.macos.toml`, which `auto_env` loads
+on macOS alone. The task resolves the name to `conf.d/<topic>.toml` and falls back
+to `config.<name>.toml`, reaching that exact file with `-p/--path`. `-g/--global`
+is not per-topic, and `-e/--env` writes `./mise.<name>.toml` in the current
 directory — neither can target the global directory, which is why `-p` is the
 mechanism. A bare `mise use -g` or `mise bootstrap packages use -g` bypasses both
 and lands in `conf.d/99-unsorted.toml` (`write_targets`), to be triaged into a
@@ -119,7 +126,7 @@ Store id only.
 
 ## Removing a package
 
-Delete the declaration from the env file, then:
+Delete the declaration from the topic file, then:
 
 ```
 mise bootstrap packages prune --dry-run     # review first — always
@@ -207,5 +214,15 @@ the pins across a machine rebuild or a migration between dotfiles managers.
   rebuild a whole second tool tree. A reappearing `~/.local/share/mise/installs` is a
   bug signal, not a curiosity. Shims are pinned to `/opt/m/shims` by `shims_dir`, so at
   least those are context-independent.
-- **`mise dotfiles` is a young subsystem.** Pin the mise version and read the
-  release notes before upgrading it.
+- **mise installs its own updates, and nothing pins it.** `self_update.auto = true`
+  means the binary upgrades itself, so the mise that runs tomorrow is whatever shipped
+  since — a release can change behaviour on a run that changed nothing here. That is
+  the deliberate trade for not managing mise by hand, and it leaves no rollback: the
+  answer to a release that breaks the config is to pin a version on purpose.
+- **An empty Source column in `mise ls` is not an orphan.** `mise ls` resolves only
+  the configs in scope for the current directory, so a tool declared by a *project*
+  shows no source when it runs from `$HOME` — `/opt/m` holds zig for `neorex`, bun for
+  `pmm-iris`, lua and luajit for `rex-config`, node for the `pi-*` repos. The
+  question "is this version unused?" is answered by `mise ls --prunable`, or by
+  `mise prune --dry-run` for the same list, and both read every config mise has
+  loaded — project ones included — rather than just this directory's.

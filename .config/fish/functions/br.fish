@@ -8,8 +8,9 @@ function br
     case up
       brew update; brew upgrade; brew cleanup; brew doctor
     case in
-      # Package declarations live in mise's [bootstrap.packages], one config.<env>.toml
-      # per environment; this installs whatever is declared but missing.
+      # Package declarations live in mise's [bootstrap.packages], split by topic under
+      # ~/.config/mise/conf.d/ (macOS-only ones in config.macos.toml); this installs
+      # whatever is declared but missing.
       mise bootstrap packages apply
     case '*'
       brew $argv

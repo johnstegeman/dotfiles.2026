@@ -1,9 +1,3 @@
-[tools]
-# No topic owns these: fnox resolves the age identity through `op`, so they must be on
-# PATH in every environment, including a project that selects a fnox profile.
-"1password-cli" = "latest"
-"node" = "latest"
-
 [settings]
 self_update.auto = true
 python.uv_venv_auto = "source"

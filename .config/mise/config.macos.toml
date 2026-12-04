@@ -1,4 +1,8 @@
 [tools]
+# The CLI half of the 1password cask below: fnox resolves its age identity through
+# `op`, and both halves ship together. The next fnox release moves that setup to
+# machine-specific configuration, which is when this entry follows it.
+"1password-cli" = "latest"
 mas = "latest"
 ruby = "3" #needed for borders
 

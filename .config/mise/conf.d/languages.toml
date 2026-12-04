@@ -1,0 +1,6 @@
+[tools]
+# Language runtimes, as opposed to CLI utilities or one tool's macOS-only helper. A
+# project declares the runtime it builds with, so a runtime reached for ad hoc -- or
+# needed by a tool mise installs outside any project -- has to be global.
+java = "temurin-25"
+node = "latest"
