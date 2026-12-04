@@ -27,13 +27,13 @@ packages = "{{ config_source | dirname }}/conf.d/99-unsorted.toml"
 # `mise dot add`. One entry per path here; the matching `copy` entry lives in
 # config.macos.toml, because one file cannot declare the same target twice.
 [dotfiles]
+"~/.bash_profile" = { mode = "track" }
+"~/.bashrc" = { mode = "track" }
 "~/.claude/CLAUDE.md" = { mode = "absent" }
 "~/.claude/RTK.md" = { mode = "copy", permissions = "0600" }
 "~/.codex/AGENTS.md" = { mode = "copy", permissions = "0600" }
 "~/.codex/RTK.md" = { mode = "copy", permissions = "0600" }
 "~/.codex/config.toml" = { mode = "symlink", relative = true }
-"~/.bash_profile" = { mode = "track" }
-"~/.bashrc" = { mode = "track" }
 "~/.codex/rules/default.rules" = { mode = "track" }
 "~/.config/aerospace/aerospace.toml" = { mode = "track" }
 "~/.config/btop/btop.conf" = { mode = "track" }
@@ -48,6 +48,7 @@ packages = "{{ config_source | dirname }}/conf.d/99-unsorted.toml"
 "~/.config/git/ignore" = { mode = "track" }
 "~/.config/herdr/config.toml" = { mode = "track" }
 "~/.config/rex/init.lua" = { mode = "track" }
+"~/.config/rex/ssh_config" = { mode = "copy" }
 "~/.config/worktrunk/config.toml" = { mode = "track" }
 "~/.zshrc" = { mode = "track" }
 "~/bin/set_wp_for_workspace.fish" = { mode = "track" }
