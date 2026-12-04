@@ -1,1 +1,5 @@
-env = ["shell", "utilities", "vcs", "cloud", "k8s", "macos", "ai"]
+# Topic config lives in unconditional conf.d fragments, which load in every directory
+# whatever MISE_ENV a project sets. The env list this file used to hold applied the
+# same files as environments, so any MISE_ENV -- a project's fnox profile, say --
+# replaced the list and dropped every topic with it.
+auto_env = true

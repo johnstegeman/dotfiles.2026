@@ -39,11 +39,6 @@ ruby = "3" #needed for borders
 
 [dotfiles]
 "~/.bashrc" = {}
-"~/.claude/CLAUDE.md" = { mode = "absent" }
-"~/.claude/RTK.md" = { mode = "copy", permissions = "0600" }
-"~/.codex/AGENTS.md" = { mode = "copy", permissions = "0600" }
-"~/.codex/RTK.md" = { mode = "copy", permissions = "0600" }
-"~/.codex/config.toml" = { mode = "symlink", relative = true }
 "~/.codex/rules/default.rules" = {}
 "~/.config/aerospace/aerospace.toml" = {}
 "~/.config/atuin/config.toml" = {}
@@ -53,7 +48,6 @@ ruby = "3" #needed for borders
 "~/.config/bat/themes/Ayu Dark.tmTheme" = {}
 "~/.config/btop/btop.conf" = {}
 "~/.config/btop/themes/catppuccin_mocha.theme" = {}
-"~/.config/fish/completions/wt.fish" = { mode = "copy", permissions = "0600" }
 "~/.config/fish/conf.d/00_mise.fish" = {}
 "~/.config/fish/config.fish" = {}
 "~/.config/fish/fish_plugins" = {}
@@ -150,7 +144,6 @@ ruby = "3" #needed for borders
 
 [bootstrap.repos]
 "~/.config/rex/rex-config" = { url = "https://github.com/johnstegeman/rex-config.git" }
-"~/.tmux/plugins/tpm" = { url = "https://github.com/tmux-plugins/tpm.git" }
 
 [bootstrap.files."/Library/LaunchDaemons/com.example.kanata.plist"]
 source = "~/.dotfiles/config/LaunchDaemons/com.example.kanata.plist"

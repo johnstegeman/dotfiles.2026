@@ -1,9 +1,8 @@
 [tools]
-# Always loaded, unlike the config.<env>.toml fragments: a setting MISE_ENV replaces
-# miserc.toml's default env list, so anything only in a fragment disappears under
-# `MISE_ENV=…`. fnox resolves the age identity through `op`, so a project that selects
-# a fnox profile with MISE_ENV needs this tool on PATH in every environment.
+# No topic owns these: fnox resolves the age identity through `op`, so they must be on
+# PATH in every environment, including a project that selects a fnox profile.
 "1password-cli" = "latest"
+"node" = "latest"
 
 [settings]
 self_update.auto = true
@@ -18,13 +17,27 @@ minimum_release_age_excludes = ["pi"]
 # without the fish environment would look for shims in ~/.local/share/mise. Pinning
 # the shim directory keeps shim lookup independent of that environment.
 shims_dir = "/opt/m/shims"
+color_theme = "catppuccin"
 
 dotfiles.default_mode = "copy"
 
+# New declarations land in an obvious triage file instead of this one: the per-topic
+# split only means something if a stray `mise use -g` cannot quietly add to
+# config.toml. The tasks in this file pass -p and are unaffected. write_targets has
+# no `tasks` key, so a task added here stays here.
+[settings.write_targets]
+tools = "{{ config_source | dirname }}/conf.d/99-unsorted.toml"
+packages = "{{ config_source | dirname }}/conf.d/99-unsorted.toml"
+
 # History tracking for files that are edited live and pushed back to the repo with
-# `mise dot add`. One entry per path here; the matching `copy` entry lives in a
-# config.<env>.toml, because one file cannot declare the same target twice.
+# `mise dot add`. One entry per path here; the matching `copy` entry lives in
+# config.macos.toml, because one file cannot declare the same target twice.
 [dotfiles]
+"~/.claude/CLAUDE.md" = { mode = "absent" }
+"~/.claude/RTK.md" = { mode = "copy", permissions = "0600" }
+"~/.codex/AGENTS.md" = { mode = "copy", permissions = "0600" }
+"~/.codex/RTK.md" = { mode = "copy", permissions = "0600" }
+"~/.codex/config.toml" = { mode = "symlink", relative = true }
 "~/.bash_profile" = { mode = "track" }
 "~/.bashrc" = { mode = "track" }
 "~/.codex/rules/default.rules" = { mode = "track" }
@@ -51,20 +64,30 @@ dotfiles.default_mode = "copy"
 builtin = "history-watch"
 
 [tasks.pkg]
-description = "Add a package to a config environment and install it"
+description = "Add a package to a config topic and install it"
 usage = '''
 arg "<package>"
-arg "<env>"
+arg "<topic>"
 '''
 # Tasks run in a subprocess env whose PATH mise has already stripped of the
 # directory holding its own binary (see ~/.config/fish/conf.d/00_mise.fish), so a
 # bare `mise` here would fail with "sh: mise: command not found".
-run = '{{ mise_bin }} bootstrap packages use -p {{ mise_config_dir }}/config.{{ usage.env }}.toml {{ usage.package | quote }}'
+# Topics are conf.d fragments; macOS-only declarations still live in the top-level
+# config.macos.toml, so the name resolves to whichever file exists.
+run = '''set -eu
+dir={{ mise_config_dir | quote }}
+target="$dir/conf.d/{{ usage.topic }}.toml"
+[ -f "$target" ] || target="$dir/config.{{ usage.topic }}.toml"
+{{ mise_bin | quote }} bootstrap packages use -p "$target" {{ usage.package | quote }}'''
 
 [tasks.tool]
-description = "Add a tool to a config environment and install it"
+description = "Add a tool to a config topic and install it"
 usage = '''
 arg "<tool>"
-arg "<env>"
+arg "<topic>"
 '''
-run = '{{ mise_bin }} use -p {{ mise_config_dir }}/config.{{ usage.env }}.toml {{ usage.tool | quote }}'
+run = '''set -eu
+dir={{ mise_config_dir | quote }}
+target="$dir/conf.d/{{ usage.topic }}.toml"
+[ -f "$target" ] || target="$dir/config.{{ usage.topic }}.toml"
+{{ mise_bin | quote }} use -p "$target" {{ usage.tool | quote }}'''

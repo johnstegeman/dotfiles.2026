@@ -1,6 +1,6 @@
 [tools]
 jj = "latest"
+gh = "latest"
 
 [bootstrap.packages]
 "brew:git" = "latest"
-"brew:subversion" = "latest"

@@ -4,11 +4,14 @@ This repo is the mise-managed source of truth for this machine's shell and app
 configuration. It lives at `~/.dotfiles` and its layout mirrors `$HOME`, so the
 file at `.config/fish/config.fish` here deploys to `~/.config/fish/config.fish`.
 It also declares the Homebrew formulae, casks and App Store apps in
-`[bootstrap.packages]` and the tool versions in `[tools]`, one file per
-environment. `~/.config/mise` is a symlink into this repo
-(`~/.config/mise -> ../.dotfiles/.config/mise`), so editing the live mise config
-is editing the repo. Nothing here is generated: there is no merge step and no
-second copy to drift. Deployment is `mise dot apply`.
+`[bootstrap.packages]` and the tool versions in `[tools]`, split one file per
+topic under `.config/mise/conf.d/`, with macOS-only declarations in
+`config.macos.toml`. The fragments load in every directory whatever `MISE_ENV`
+a project sets, and `auto_env` loads the macOS file on macOS alone; neither
+needs an environment list in `miserc.toml`. `~/.config/mise` is a symlink into
+this repo (`~/.config/mise -> ../.dotfiles/.config/mise`), so editing the live
+mise config is editing the repo. Nothing here is generated: there is no merge step
+and no second copy to drift. Deployment is `mise dot apply`.
 
 Where things live: binary `/opt/m/bin/mise` (curl install, so `mise self-update` upgrades
 it), tool installs and mise's data both under `/opt/m`, shims `/opt/m/shims`, state
@@ -94,16 +97,20 @@ the curl install at `/opt/m/bin/mise` and upgrades with `mise self-update`.
 ## Adding a package or tool
 
 ```
-m run pkg <manager:package> <env>     # e.g. m run pkg brew-cask:zed macos
-m run tool <tool[@version]> <env>     # e.g. m run tool node@22 shell
+m run pkg <manager:package> <topic>   # e.g. m run pkg brew-cask:zed macos
+m run tool <tool[@version]> <topic>   # e.g. m run tool node@22 shell
 ```
 
-Environment names, from `miserc.toml`: `shell`, `utilities`, `vcs`, `cloud`,
-`k8s`, `macos`, `ai`. The task appends the name to the file convention
-`config.<env>.toml` under the mise config dir, and both commands reach that
-exact file with `-p/--path`. `-g/--global` is not per-environment, and
-`-e/--env` writes `./mise.<env>.toml` in the current directory — neither can
-target `~/.config/mise/config.<env>.toml`, which is why `-p` is the mechanism.
+Topic names, one file each under `~/.config/mise/conf.d/`: `shell`, `utilities`,
+`vcs`, `cloud`, `k8s`, `ai`. macOS-only declarations are the exception: they live
+in `~/.config/mise/config.macos.toml`, which `auto_env` loads on macOS alone. The
+task resolves the name to `conf.d/<topic>.toml` and falls back to
+`config.<name>.toml`, reaching that exact file with `-p/--path`. `-g/--global` is
+not per-topic, and `-e/--env` writes `./mise.<name>.toml` in the current
+directory — neither can target the global directory, which is why `-p` is the
+mechanism. A bare `mise use -g` or `mise bootstrap packages use -g` bypasses both
+and lands in `conf.d/99-unsorted.toml` (`write_targets`), to be triaged into a
+topic file.
 
 Package keys take a manager prefix: `brew:`, `brew-cask:`, `mas:<adam-id>`,
 `nix:` and so on. Version pins are `@`-suffixed for most managers, but Homebrew
@@ -129,7 +136,7 @@ undeclared package as oversight and do not prune it without asking.
 
 ```
 brew install <x>                # evaluate it
-m run pkg brew:<x> <env>        # keep it
+m run pkg brew:<x> <topic>      # keep it
 ```
 
 mise counts a formula Homebrew installed as installed, so formalizing writes the
